@@ -5,7 +5,7 @@ import urllib.error
 import wave
 from unittest.mock import patch
 
-from provider import BASE_URL, ProviderError, cleanup, request_json, transcribe, validate_url, wav_bytes
+from provider import BASE_URL, ProviderError, cleanup, completion_text, request_json, transcribe, validate_url, wav_bytes
 
 
 class ProviderTests(unittest.TestCase):
@@ -67,6 +67,26 @@ class ProviderTests(unittest.TestCase):
         self.assertIn("Speech transcription", str(raised.exception))
         self.assertIn("selected model is restricted", str(raised.exception))
         self.assertNotIn("private fixture", str(raised.exception))
+
+    def test_think_tag_stripping_and_empty_rejection(self):
+        def payload(content):
+            return {"choices": [{"message": {"content": content}}]}
+
+        self.assertEqual(
+            completion_text(payload("<think>hidden</think> Visible output"), "qwen/qwen3.8-27b"),
+            "Visible output",
+        )
+        self.assertEqual(
+            completion_text(payload("<think>one</think>\n<think>two</think>\nResult"), "deepseek-r1"),
+            "Result",
+        )
+        self.assertEqual(
+            completion_text(payload("Ordinary output with a later <think> marker"), "qwen/qwen3.8-27b"),
+            "Ordinary output with a later <think> marker",
+        )
+        for empty_reply in ("<think>reasoning only</think>", "<think>unfinished"):
+            with self.assertRaises(ProviderError):
+                completion_text(payload(empty_reply), "qwen/qwen3.8-27b")
 
 
 if __name__ == "__main__":

@@ -52,6 +52,17 @@ class PipelineTests(unittest.TestCase):
         finally:
             COOLDOWNS.clear()
 
+    @patch("provider.request_json",
+           side_effect=[
+               {"choices": [{"message": {"content": "<think>only reasoning</think>"}}]},
+               {"choices": [{"message": {"content": "Clean fallback."}}]},
+           ])
+    def test_think_only_primary_triggers_fallback(self, _request):
+        settings = Settings(cleanup_model="qwen/qwen3.8-27b", fallback_model="synthetic-backup")
+        result = process_text("short synthetic text", settings, "key", Snapshot(), "Global")
+        self.assertEqual(result.text, "Clean fallback.")
+        self.assertIn("fallback", result.warning.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -192,11 +192,15 @@ def completion_text(payload, model=""):
         result = payload["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
         raise ProviderError("Groq returned an invalid cleanup response.") from None
-    if not isinstance(result, str) or not result.strip():
-        raise ProviderError("Groq returned an empty cleanup response.")
+    if not isinstance(result, str):
+        raise ProviderError("Groq returned an invalid cleanup response.")
     if "qwen" in model.casefold() or "deepseek" in model.casefold():
-        result = re.sub(r"<think>.*?</think>", "", result, flags=re.I | re.S)
-    return result.strip()
+        result = re.sub(r"^(?:\s*<think>.*?</think>)+", "", result, flags=re.I | re.S)
+        result = re.sub(r"^\s*<think>.*$", "", result, flags=re.I | re.S)
+    result = result.strip()
+    if not result:
+        raise ProviderError("Groq returned an empty cleanup response.")
+    return result
 
 
 def summarize_context(image, nearby, key, base_url, model, custom_prompt=""):
