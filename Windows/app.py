@@ -81,6 +81,7 @@ class Notype:
         except Exception:
             keys = [os.environ.get("GROQ_API_KEY", ""), ""]
         self.keys = [tk.StringVar(value=key) for key in keys]
+        self.saved_keys = keys
         self.options = {}
         self.options["completed_setup"] = tk.BooleanVar(value=self.settings.completed_setup)
         self.model_widgets = {}
@@ -152,6 +153,12 @@ class Notype:
         header.pack(fill="x")
         ttk.Label(header, text="Notype", style="Title.TLabel").pack(anchor="w")
         ttk.Label(header, text="Stop typing. Start talking.").pack(anchor="w")
+        # Pack before the tabs so tall pages cannot push Save settings off the window.
+        footer = ttk.Frame(self.root, padding=(24, 12, 24, 17))
+        footer.pack(side="bottom", fill="x")
+        ttk.Label(footer, text="Free · Local settings · No Notype server").pack(side="left")
+        ttk.Button(footer, text="Save settings", command=self.save).pack(side="right")
+        ttk.Button(footer, text="Quit", command=self.close).pack(side="right", padx=(0, 8))
         tabs = ttk.Notebook(self.root)
         tabs.pack(fill="both", expand=True, padx=24)
         self.tabs = tabs
@@ -357,12 +364,6 @@ class Notype:
         ttk.Label(playback, textvariable=self.playback_label).pack(side="right", padx=(7, 0))
         self.refresh_runs()
 
-        footer = ttk.Frame(self.root, padding=(24, 12, 24, 17))
-        footer.pack(fill="x")
-        ttk.Label(footer, text="Free · Local settings · No Notype server").pack(side="left")
-        ttk.Button(footer, text="Save settings", command=self.save).pack(side="right")
-        ttk.Button(footer, text="Quit", command=self.close).pack(side="right", padx=(0, 8))
-
     def tab(self, tabs, title, scroll=False):
         if not scroll:
             page = ttk.Frame(tabs, padding=15)
@@ -416,8 +417,25 @@ class Notype:
         self.hotkey.close()
         def resume():
             if not self.onboarding or self.onboarding.closed or self.setup_testing is not None:
+                self.save_shortcut(name)
                 self.hotkey = Hotkey(self.messages, self.shortcuts)
         ShortcutCapture(parent or self.root, self.options[name], resume)
+
+    def save_shortcut(self, name):
+        value = self.options[name].get()
+        if value == getattr(self.settings, name):
+            return
+        try:
+            settings = replace(self.settings, **{name: value})
+            shortcuts = get_shortcuts(settings)
+            settings.save()
+        except (OSError, ValueError) as error:
+            self.options[name].set(getattr(self.settings, name))
+            messagebox.showerror("Notype", str(error) if isinstance(error, ValueError) else "Could not save the shortcut.")
+            return
+        self.settings, self.shortcuts = settings, shortcuts
+        self.refresh_shortcut_label()
+        self.detail.set("Shortcut saved.")
 
     def combo(self, parent, label, name, values):
         row = ttk.Frame(parent)
@@ -434,7 +452,25 @@ class Notype:
 
     def key_entry(self, parent, label, variable):
         ttk.Label(parent, text=label).pack(anchor="w", pady=(6, 2))
-        ttk.Entry(parent, textvariable=variable, show="•").pack(fill="x")
+        widget = ttk.Entry(parent, textvariable=variable, show="•")
+        widget.pack(fill="x")
+        widget.bind("<FocusOut>", self.save_key)
+
+    def save_key(self, _event=None):
+        keys = [key.get().strip() for key in self.keys]
+        if not self.options["remember_keys"].get() or keys == self.saved_keys:
+            return
+        try:
+            save_keys(True, keys)
+            if not self.settings.remember_keys:
+                settings = replace(self.settings, remember_keys=True)
+                settings.save()
+                self.settings = settings
+        except Exception:
+            self.detail.set("Could not save the API key in Windows Credential Manager.")
+            return
+        self.saved_keys = keys
+        self.detail.set("API key saved.")
 
     def load_models(self, group):
         speech = group == "speech"
@@ -514,7 +550,8 @@ class Notype:
                 settings.context_prompt_modified = datetime.now().date().isoformat() if settings.context_prompt else ""
             settings.validate()
             shortcuts = get_shortcuts(settings)
-            save_keys(settings.remember_keys, [key.get().strip() for key in self.keys])
+            keys = [key.get().strip() for key in self.keys]
+            save_keys(settings.remember_keys, keys)
             if settings.launch_at_login != self.settings.launch_at_login:
                 set_startup(settings.launch_at_login)
             settings.save()
@@ -526,6 +563,7 @@ class Notype:
             messagebox.showerror("Notype", "Could not save preferences or credentials.")
             return
         self.settings = settings
+        self.saved_keys = keys if settings.remember_keys else ["", ""]
         self.prompt_date.set(settings.prompt_modified or "Default · 2026-10-10")
         self.context_date.set(settings.context_prompt_modified or "Default · 2026-02-24")
         self.refresh_runs()

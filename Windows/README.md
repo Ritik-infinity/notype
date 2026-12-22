@@ -85,7 +85,9 @@ paper or story images.
 
 ## Privacy and local storage
 
-- Credentials are session-only unless you choose Windows Credential Manager.
+- API keys are stored in Windows Credential Manager so they survive a restart. Turn off
+  "Remember API keys" in Providers and save settings to keep them for the session only.
+- Recorded shortcuts are saved as soon as you choose Use shortcut.
 - Audio goes directly to the configured speech provider; enabled cleanup and
   context go directly to the configured text provider. The warm-microphone option
   explicitly keeps your selected input stream open between recordings, discarding

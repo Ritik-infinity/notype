@@ -81,6 +81,7 @@ class Onboarding:
             self.label("Get a free Groq API key, or use an OpenAI-compatible speech provider of your choice.")
             ttk.Button(self.content, text="Get a Groq key", command=lambda: webbrowser.open("https://console.groq.com/keys")).pack(anchor="w", pady=4)
             self.entry("Speech API key", self.app.keys[0], True)
+            self.check("Remember API keys in Windows Credential Manager", "remember_keys")
             self.entry("Speech API base URL", self.app.options["transcription_url"])
             self.entry("Cleanup API base URL", self.app.options["cleanup_url"])
             ttk.Button(self.content, text="Validate speech provider", command=self.validate_key).pack(anchor="w")

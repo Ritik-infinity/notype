@@ -32,7 +32,7 @@ class Settings:
     language: str = ""
     prompt: str = ""
     microphone: str = "Default"
-    remember_keys: bool = False
+    remember_keys: bool = True
     voice_routing: bool = True
     press_enter: bool = False
     macros: str = ""

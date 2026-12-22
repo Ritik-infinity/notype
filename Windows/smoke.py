@@ -37,6 +37,7 @@ def desktop_smoke(app_class):
     finally:
         user32.DestroyWindow(handle)
     assert text_unidecode.unidecode("स")
+    assert settings.credential_store().get_password("Notype synthetic self-test", "missing") is None
     register_fonts()
     assert app_icon() is not None
     assert resource_path("Fonts/SpecialElite-Regular.ttf").is_file()
