@@ -34,8 +34,10 @@ the notification area, reopened from the tray, or quit entirely.
 Change or disable shortcuts in General settings. The shortcut recorder supports
 individual modifier sides and modifier-only shortcuts such as Right Ctrl. Use
 double-tap locking to keep a hold recording running or extend the hold shortcut
-into a toggle shortcut. A configurable start delay and adjustable recording
-overlay help avoid accidental starts and show recording progress. On Windows,
+into a toggle shortcut. A configurable start delay helps avoid accidental starts.
+The recording overlay shows your voice level, elapsed time, processing and whether
+the text was inserted. It never takes keyboard focus. Choose Notch (top of the
+screen), Pill or Compact (above the taskbar) in Advanced settings. On Windows,
 the Fn key is often handled by keyboard firmware, so Windows-visible keys make
 better global shortcuts.
 
@@ -74,7 +76,7 @@ available through Paste Again. Elevated applications may need manual copying.
 
 ## Typewriter
 
-The Letters tab keeps a local library of paper letters, each with a 3,000-glyph
+The Letters page keeps a local library of paper letters, each with a 3,000-glyph
 limit. Speak into a letter to compose prose, headings, tables and diagrams. Use
 strike-through or erase correction, paper formats and tones, ink, ribbon, scale,
 margins, stamps and flowers. The desk includes a typewriter machine, sound and

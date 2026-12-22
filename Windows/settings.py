@@ -47,7 +47,7 @@ class Settings:
     alert_sounds: bool = True
     alert_volume: int = 60
     show_overlay: bool = True
-    overlay_style: str = "Compact"
+    overlay_style: str = "Notch"
     overlay_display: str = "Active display"
     show_timer: bool = True
     realtime_streaming: bool = False

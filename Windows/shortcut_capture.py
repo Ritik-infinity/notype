@@ -3,6 +3,8 @@
 import tkinter as tk
 from tkinter import ttk
 
+import theme
+from theme import px
 from windows_input import Shortcut
 
 MODIFIERS = {"Control_L": "Left Ctrl", "Control_R": "Right Ctrl", "Shift_L": "Left Shift", "Shift_R": "Right Shift",
@@ -23,19 +25,26 @@ class ShortcutCapture:
         self.window = tk.Toplevel(parent)
         self.window.title("Record shortcut")
         self.window.transient(parent)
+        self.window.configure(background=theme.CREAM)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.window.grab_set()
         self.window.resizable(False, False)
-        frame = ttk.Frame(self.window, padding=24)
+        frame = ttk.Frame(self.window, padding=px(24, 20))
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Press the keys for the shortcut, then release them.", wraplength=330).pack(anchor="w")
-        ttk.Label(frame, textvariable=self.candidate, style="Status.TLabel").pack(pady=22)
-        ttk.Checkbutton(frame, text="Distinguish left and right modifiers", variable=self.distinguish).pack(anchor="w")
+        ttk.Label(frame, text="Record shortcut", style="Heading.TLabel").pack(anchor="w")
+        ttk.Label(frame, text="Press the keys, then release them. Esc cancels.", style="Hint.TLabel").pack(anchor="w", pady=px(2, 12))
+        caps = theme.Keycaps(theme.panel(frame), self.candidate.get())
+        caps.pack(padx=px(70), pady=px(24))
+        self.candidate.trace_add("write", lambda *_: caps.show(self.candidate.get()))
+        choice = ttk.Frame(frame)
+        choice.pack(fill="x")
+        ttk.Label(choice, text="Distinguish left and right modifiers").pack(side="left")
+        theme.Switch(choice, self.distinguish).pack(side="right")
         buttons = ttk.Frame(frame)
-        buttons.pack(fill="x", pady=(18, 0))
-        ttk.Button(buttons, text="Disable", command=self.disable).pack(side="left")
-        ttk.Button(buttons, text="Cancel", command=self.close).pack(side="right")
-        ttk.Button(buttons, text="Use shortcut", command=self.accept).pack(side="right", padx=6)
+        buttons.pack(fill="x", pady=px(20, 0))
+        theme.button(buttons, "Disable", self.disable).pack(side="left")
+        theme.button(buttons, "Use shortcut", self.accept, "Primary.").pack(side="right")
+        theme.button(buttons, "Cancel", self.close).pack(side="right", padx=px(8))
         self.window.bind("<KeyPress>", self.press)
         self.window.bind("<KeyRelease>", self.release)
         self.window.focus_force()
