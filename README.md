@@ -283,12 +283,16 @@ Then your response would be ONLY the cleaned up text, so here your response is O
 
 There is no Notype server, no account and no tracking. The only data that leaves your computer is the API call to the transcription and LLM provider you configured. API keys are stored in the macOS Keychain. Settings and the Typewriter's drafts stay on your Mac.
 
+Notype does keep a local Run Log on your Mac, in Application Support, with up to 500 recent runs. Depending on the session, an entry can include the audio recording, raw and cleaned transcripts, selected text, processing prompts, app and window details, context summaries and screenshots, and your custom vocabulary. You can see the Run Log in Settings and clear it there. Audio and text, plus any context you turned on, are sent only to the provider you configured, so check that provider's data policy before dictating anything sensitive.
+
 ## Contributing
 
 Notype now runs on three platforms thanks to its contributors:
 
 - [@SidhCodez](https://github.com/SidhCodez): the native Linux client
 - [@kartavyaxdd](https://github.com/kartavyaxdd): the Windows client
+- [@rittikraushan](https://github.com/rittikraushan): fixed `<think>` handling in the Windows client so reasoning never leaks into your text
+- [@aspire488](https://github.com/aspire488): documented what the local Run Log keeps
 
 Testing the Linux and Windows previews on real machines is especially welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to set up, build, test and open a pull request.
 
