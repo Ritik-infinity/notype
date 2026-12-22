@@ -151,8 +151,9 @@ class TypewriterDesk:
                               relief="flat", borderwidth=0, highlightthickness=0, spacing1=px(3), spacing3=px(4))
         self.editor.pack(fill="both", expand=True)
         self.hint = tk.Label(self.paper, text="Start typing, or use your shortcut and speak.", font=(TYPE, 13),
-                             foreground="#8d8577", background=PAPER, cursor="xterm")
+                             foreground="#8d8577", background=PAPER, cursor="xterm", justify="left")
         self.hint.bind("<Button-1>", lambda _event: self.editor.focus_set())
+        self.editor.bind("<Configure>", lambda event: self.hint.configure(wraplength=max(1, event.width - px(80))))
         self.editor.tag_configure("struck", overstrike=True)
         self.editor.bind("<<Modified>>", self.modified)
         self.editor.bind("<BackSpace>", self.backspace)
@@ -549,7 +550,8 @@ class TypewriterDesk:
         if self.editor.get("1.0", "1.1").strip("\n") or self.editor.compare("end-1c", "!=", "1.0"):
             self.hint.place_forget()
         else:
-            self.hint.place(in_=self.editor, x=int(self.editor.cget("padx")) + px(4), y=int(str(self.editor.cget("pady"))) + px(2))
+            self.hint.place(in_=self.editor, bordermode="outside", x=int(self.editor.cget("padx")) + px(4),
+                            y=int(str(self.editor.cget("pady"))) + px(2))
 
     def draw_machine(self, _event=None):
         """Render the rail only when its look or size changes; otherwise just move the carriage."""

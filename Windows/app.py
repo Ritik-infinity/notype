@@ -901,7 +901,7 @@ class Notype:
             return
         speech_key, cleanup_key = [key.get().strip() for key in self.keys]
         if settings.transcription_url == "https://api.groq.com/openai/v1" and not speech_key:
-            self.set_status("API key required", "Enter your Groq API key on the Providers tab.")
+            self.set_status("API key required", "Enter your Groq API key on the Providers page.")
             self.show()
             self.tabs.select(self.providers_page)
             return
