@@ -117,6 +117,7 @@ class Settings:
 
 
 def credential_store():
+    import win32timezone  # noqa: F401 - pywin32 loads it to read a saved credential; this makes PyInstaller bundle it.
     from keyring.backends.Windows import WinVaultKeyring
     return WinVaultKeyring()
 
