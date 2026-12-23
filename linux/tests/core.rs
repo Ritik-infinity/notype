@@ -279,6 +279,32 @@ fn assistant_answers_and_empty_substantive_results_retain_raw() {
     }
 }
 #[test]
+fn cleanup_that_drops_leading_filler_before_a_reply_is_kept() {
+    for (raw, cleaned) in [
+        (
+            "Um, sure, I can make it to the synthetic standup.",
+            "Sure, I can make it to the synthetic standup.",
+        ),
+        (
+            "Okay so here's the draft for the synthetic launch.",
+            "Here's the draft for the synthetic launch.",
+        ),
+        (
+            "I, I can write the synthetic notes tonight.",
+            "I can write the synthetic notes tonight.",
+        ),
+    ] {
+        let p = Mock {
+            raw,
+            cleaned: Some(cleaned),
+            calls: Cell::new(0),
+        };
+        let result = pipeline::run(&p, &Config::default(), vec![], None, "", || {}).unwrap();
+        assert_eq!(result.text, cleaned);
+        assert!(result.warning.is_none());
+    }
+}
+#[test]
 fn history_is_bounded_roundtrips_and_clears() {
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("notype/history.json");
