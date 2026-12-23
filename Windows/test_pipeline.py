@@ -16,6 +16,18 @@ class RoutingTests(unittest.TestCase):
         self.assertTrue(result.terminal)
         self.assertIsNone(route_transcript("Let's discuss this in Terminal", [terminal]))
 
+    def test_route_to_apps_whose_process_name_differs_from_the_spoken_name(self):
+        apps = [RunningApp("ms-teams", 1), RunningApp("POWERPNT", 2), RunningApp("sublime_text", 3),
+                RunningApp("pycharm64", 4), RunningApp("notepad", 5)]
+        for spoken, app in (("Send this to Teams, synthetic update", apps[0]),
+                            ("Paste it in PowerPoint: synthetic title", apps[1]),
+                            ("Type it in Sublime, synthetic note", apps[2]),
+                            ("Write it in PyCharm, synthetic comment", apps[3]),
+                            ("Type it in Notepad, synthetic line", apps[4])):
+            self.assertEqual(route_transcript(spoken, apps).app, app, spoken)
+        self.assertIsNone(route_transcript("Send this to Te, synthetic update", apps))
+        self.assertIsNone(route_transcript("Type it in Notes, synthetic line", apps))
+
     def test_google_and_macros(self):
         self.assertTrue(route_transcript("Search green apples on Google", []).google)
         self.assertEqual(macro_text("My address!", "my address => Synthetic street"), "Synthetic street")
