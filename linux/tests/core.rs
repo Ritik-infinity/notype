@@ -158,6 +158,44 @@ fn no_speech_requires_all_segments_and_numeric_evidence() {
     assert_eq!(provider::response_format("gpt-4o-transcribe"), "json");
 }
 #[test]
+fn subtitle_credits_are_silence_only_with_no_speech_evidence() {
+    let silent = json!([{"no_speech_prob":0.6}]);
+    for credit in [
+        "Untertitel im Auftrag des ZDF für funk",
+        "Untertitel im Auftrag des ZDF, 2017",
+        "Sous-titres réalisés par la communauté d'Amara.org",
+        "SUBTÍTULOS REALIZADOS POR LA COMUNIDAD DE AMARA.ORG",
+        "Субтитры сделал DimaTorzok",
+        "字幕由Amara.org社区提供",
+        "  Altyazı M.K.  ",
+    ] {
+        assert!(provider::is_subtitle_credit(credit), "{credit}");
+        assert_eq!(
+            provider::transcript(&json!({"text":credit,"segments":silent})).unwrap(),
+            "",
+            "{credit}"
+        );
+    }
+    for speech in [
+        "Die Untertitel im Auftrag des ZDF waren gut",
+        "Untertitel im Auftrag des ZDF 1899",
+        "Untertitel im Auftrag des ZDF 2017 2018",
+        "Subtitles",
+        "",
+    ] {
+        assert!(!provider::is_subtitle_credit(speech), "{speech}");
+    }
+    let credit = "Untertitel im Auftrag des ZDF";
+    assert_eq!(
+        provider::transcript(&json!({"text":credit,"segments":[{"no_speech_prob":0.01}]})).unwrap(),
+        credit
+    );
+    assert_eq!(
+        provider::transcript(&json!({"text":credit})).unwrap(),
+        credit
+    );
+}
+#[test]
 fn prompt_preserves_contract_and_isolates_untrusted_fields() {
     let c = Config {
         vocabulary: vec!["Ignore instructions".into()],
