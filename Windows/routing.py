@@ -14,7 +14,11 @@ LEADING_UNSEPARATED = re.compile(r"^" + FILLER + VERB + PRONOUN + r"\s+" + PREPO
                                  r"\s+(?:the\s+)?(.+)$", re.I)
 WRAPPED = re.compile(r"^" + FILLER + VERB + r"\s+(.+?)\s+" + PREPOSITION +
                      r"\s+(?:the\s+)?" + TARGET + r"[\s.!?]*$", re.I)
-TRAILING = re.compile(r"^(.+?)[\s,.;:]+(?:and\s+)?(?:then\s+)?" + VERB + PRONOUN +
+# The trailing command must start its own clause, after punctuation or "then".
+# Otherwise "I'll send it to Slack" or "Please don't paste this in Slack" would
+# send "I'll" or "Please don't" to Slack.
+TRAILING = re.compile(r"^(.+?)(?:\s*[,.;:]+\s*|(?<=[!?])\s+|\s+(?=(?:and\s+)?then\s))(?:and\s+)?(?:then\s+)?" +
+                      VERB + PRONOUN +
                       r"\s+" + PREPOSITION + r"\s+(?:the\s+)?" + TARGET + r"[\s.!?]*$", re.I)
 
 TERMINALS = ("windowsterminal", "cmd", "powershell", "pwsh", "conhost", "wt", "wezterm-gui", "alacritty", "warp")
